@@ -53,8 +53,8 @@ function AnimatedFigure({ figure, index }: { figure: ProjectFigure; index: numbe
         <div className="absolute inset-5 rounded-full border border-dashed border-white/15" />
         <p className="relative z-10 max-w-[138px] text-center text-[clamp(1.15rem,2vw,1.8rem)] font-black leading-tight text-white">{displayValue}</p>
       </div>
-      <h3 className="mt-5 min-h-10 text-sm font-black uppercase leading-tight text-white">{figure.label}</h3>
-      <p className="mt-2 max-w-[270px] text-center text-sm leading-relaxed text-white">{figure.description}</p>
+      {figure.label?.trim() && <h3 className="mt-5 min-h-10 text-sm font-black uppercase leading-tight text-white">{figure.label}</h3>}
+      <p className={`${figure.label?.trim() ? "mt-0.5" : "mt-5"} max-w-[270px] text-center text-sm leading-relaxed text-white`}>{figure.description}</p>
     </motion.article>
   );
 }
@@ -89,6 +89,7 @@ export default function AutoHubPage({ content, locale, media }: Props) {
   const introductionImageY = useTransform(introductionProgress, [0, 1], [-58, 72]);
   const [activeTeamIndex, setActiveTeamIndex] = useState<number | null>(null);
   const [activeGalleryIndex, setActiveGalleryIndex] = useState<number | null>(null);
+  const [heroAspectRatio, setHeroAspectRatio] = useState(1225 / 757);
   const reveal = reduceMotion
     ? { initial: { opacity: 1, y: 0 }, whileInView: { opacity: 1, y: 0 } }
     : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 } };
@@ -117,8 +118,23 @@ export default function AutoHubPage({ content, locale, media }: Props) {
 
   return (
     <main dir={isAr ? "rtl" : "ltr"} lang={locale} className="min-h-screen bg-[#080d20] pt-24 text-white">
-      <section className="relative flex min-h-[calc(100svh-6rem)] items-center overflow-hidden border-b border-white/10 bg-[#080d20] px-5 py-14 sm:px-6 md:px-12 md:py-20 lg:px-20">
-        <Image src={String(media.heroImage)} alt="" fill priority sizes="100vw" className="pointer-events-none absolute inset-0 object-cover object-center" />
+      <section
+        style={{ "--hero-aspect": String(heroAspectRatio) } as React.CSSProperties}
+        className="relative flex aspect-[var(--hero-aspect)] min-h-0 items-center overflow-hidden border-b border-white/10 bg-[#080d20] px-5 py-8 sm:px-6 sm:py-14 md:aspect-auto md:min-h-[calc(100svh-6rem)] md:px-12 md:py-20 lg:px-20"
+      >
+        <Image
+          src={String(media.heroImage)}
+          alt=""
+          width={1225}
+          height={757}
+          priority
+          sizes="100vw"
+          onLoad={(event) => {
+            const { naturalWidth, naturalHeight } = event.currentTarget;
+            if (naturalWidth && naturalHeight) setHeroAspectRatio(naturalWidth / naturalHeight);
+          }}
+          className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full md:inset-0 md:h-full md:object-cover md:object-center"
+        />
         <div className="absolute inset-0 bg-gradient-to-r from-[#080d20]/75 via-[#080d20]/35 to-[#080d20]/10" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#080d20]/35 via-transparent to-[#080d20]/10" />
         <div dir="ltr" className="relative mx-auto flex w-full max-w-[1440px] items-center">

@@ -7,6 +7,7 @@ import type { TechInfoContent } from "@/content/schema/site";
 import type { CmsMediaMap } from "@/lib/cms/types";
 import { getPdfViewerHref } from "@/lib/cloudinary-pdf";
 import { ExpandableCollection } from "@/components/ExpandableCollection";
+import { useState } from "react";
 
 type Props = {
   content: TechInfoContent;
@@ -57,6 +58,7 @@ function fileNameFromUrl(value: string) {
 
 export default function TechInfoPage({ content, locale, media, partnerVideoGroups }: Props) {
   const isAr = locale === "ar";
+  const [heroAspectRatio, setHeroAspectRatio] = useState(16 / 9);
   const managedItems = content.videoSection.items.filter((item) => item.src);
   const heroTitle = content.hero.title?.trim() ?? "";
   const titleWords = heroTitle.split(/\s+/).filter(Boolean);
@@ -72,15 +74,22 @@ export default function TechInfoPage({ content, locale, media, partnerVideoGroup
       lang={locale}
       className="min-h-screen bg-[#0a0f29] pt-24 text-white selection:bg-[#008ED3] selection:text-black"
     >
-      <section className="relative flex min-h-[calc(100svh-6rem)] items-center overflow-hidden border-b border-white/10">
+      <section
+        style={{ "--hero-aspect": String(heroAspectRatio) } as React.CSSProperties}
+        className="relative flex aspect-[var(--hero-aspect)] min-h-0 items-center overflow-visible border-b border-white/10 md:aspect-auto md:min-h-[calc(100svh-6rem)] md:overflow-hidden"
+      >
         <video
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          className="pointer-events-none absolute inset-x-0 top-0 h-auto w-full object-contain md:inset-0 md:h-full md:object-cover md:object-center"
           autoPlay
           muted
           loop
           playsInline
           preload="metadata"
           aria-hidden="true"
+          onLoadedMetadata={(event) => {
+            const { videoWidth, videoHeight } = event.currentTarget;
+            if (videoWidth && videoHeight) setHeroAspectRatio(videoWidth / videoHeight);
+          }}
         >
           <source src={String(media.backgroundVideo)} type="video/mp4" />
         </video>
@@ -89,7 +98,7 @@ export default function TechInfoPage({ content, locale, media, partnerVideoGroup
         <div className="absolute inset-0 opacity-[0.045] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:58px_58px]" />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#008ED3] to-transparent" />
 
-        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-start gap-7 px-6 py-20 sm:gap-9 md:py-24">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-start gap-2 px-4 py-2 sm:gap-5 sm:px-6 sm:py-6 md:gap-9 md:py-24">
           <motion.div
             initial="hidden"
             animate="visible"
@@ -98,7 +107,7 @@ export default function TechInfoPage({ content, locale, media, partnerVideoGroup
             className="w-full max-w-[78rem]"
           >
             <SectionKicker prominent>{content.hero.kicker}</SectionKicker>
-            {heroTitle && <h1 className="max-w-[48rem] text-[clamp(1.8rem,4.5vw,4rem)] font-black uppercase leading-[1.04] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
+            {heroTitle && <h1 className="max-w-[48rem] text-[clamp(1rem,4.5vw,1.8rem)] font-black uppercase leading-[1.04] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] md:text-[clamp(1.8rem,4.5vw,4rem)]">
               {heroTitleLines.map((line, index) => <span key={`${index}-${line}`} className="block">{line}</span>)}
             </h1>}
           </motion.div>
@@ -110,7 +119,7 @@ export default function TechInfoPage({ content, locale, media, partnerVideoGroup
             transition={{ duration: 0.6, delay: 0.12 }}
             className="max-w-2xl border-s-2 border-[#008ED3] ps-5 sm:ps-6"
           >
-            <p className="text-base font-medium leading-relaxed text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] md:text-lg">
+            <p className="text-xs font-medium leading-snug text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] sm:text-sm md:text-lg md:leading-relaxed">
               {content.hero.description}
             </p>
           </motion.div>}
@@ -122,7 +131,7 @@ export default function TechInfoPage({ content, locale, media, partnerVideoGroup
         <div className="relative mx-auto max-w-7xl">
           <div className="mb-9 max-w-3xl">
             <SectionKicker>{content.videoSection.kicker}</SectionKicker>
-            <h2 className="text-3xl font-black uppercase leading-tight tracking-tight text-white md:text-5xl">
+            <h2 className={content.videoSection.title === "Selected Technical References" ? "whitespace-nowrap text-[clamp(0.9rem,4.6vw,1.875rem)] font-black uppercase leading-tight tracking-tight text-white md:text-5xl" : "text-3xl font-black uppercase leading-tight tracking-tight text-white md:text-5xl"}>
               {content.videoSection.title}
             </h2>
           </div>
