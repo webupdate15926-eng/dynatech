@@ -78,7 +78,7 @@ export default function TechnologyPartnersPage({ content, locale, media }: Props
         <div dir="ltr" className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-col gap-8 md:gap-10">
             <motion.div initial={false} animate="show" variants={reveal} transition={revealTransition} dir={isAr ? "rtl" : "ltr"} className="mx-auto w-full max-w-4xl text-center">
               {content.hero.kicker ? <SectionKicker>{content.hero.kicker}</SectionKicker> : null}
-              <h1 className="mx-auto max-w-[900px] text-[1.65rem] font-black uppercase leading-[1.08] tracking-normal sm:text-[2.5rem] md:text-[clamp(2rem,3.15vw,3rem)]">
+              <h1 className="mx-auto max-w-[900px] text-[1.35rem] font-black uppercase leading-[1.08] tracking-normal sm:text-[2.5rem] md:text-[clamp(2rem,3.15vw,3rem)]">
                 {heroTitleLines.map((line, index) => (
                   <span key={line} className={`block ${index > 0 ? "mt-3 text-[#008ED3]" : "text-white"}`}>
                     <span className="md:hidden">
